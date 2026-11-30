@@ -2,6 +2,7 @@ package com.hush0k.traderlife.user;
 
 import com.hush0k.traderlife.shared.response.ApiResponse;
 import com.hush0k.traderlife.user.dto.request.UserCreateDto;
+import com.hush0k.traderlife.user.dto.request.UserEmailUpdateDto;
 import com.hush0k.traderlife.user.dto.request.UserPasswordUpdateDto;
 import com.hush0k.traderlife.user.dto.request.UserUpdateDto;
 import com.hush0k.traderlife.user.dto.response.UserResponseDto;
@@ -41,6 +42,12 @@ public class UserController {
     public ApiResponse<UserResponseDto> updateUser(@PathVariable UUID id,
                                                    @Valid @RequestBody UserUpdateDto dto) {
         return ApiResponse.ok(userService.updateUser(id, dto));
+    }
+
+    @PatchMapping("/{id}/email")
+    public ApiResponse<UserResponseDto> changeEmail(@PathVariable UUID id,
+                                                    @Valid @RequestBody UserEmailUpdateDto dto) {
+        return ApiResponse.ok(userService.changeEmail(id, dto));
     }
 
     @PatchMapping("/{id}/password")

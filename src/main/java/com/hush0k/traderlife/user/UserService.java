@@ -4,6 +4,7 @@ import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
 import com.hush0k.traderlife.shared.exception.NotFoundException;
 import com.hush0k.traderlife.user.dto.request.UserCreateDto;
+import com.hush0k.traderlife.user.dto.request.UserEmailUpdateDto;
 import com.hush0k.traderlife.user.dto.request.UserPasswordUpdateDto;
 import com.hush0k.traderlife.user.dto.request.UserUpdateDto;
 import com.hush0k.traderlife.user.dto.response.UserResponseDto;
@@ -39,7 +40,7 @@ public class UserService {
         if (userRepository.existsByUsername(dto.username())) {
             throw new ConflictException("Username is already taken");
         }
-        if (userRepository.existsByEmail(dto.email())) {
+        if (userRepository.existsByEmailIgnoreCase(dto.email())) {
             throw new ConflictException("Email is already registered");
         }
 
@@ -60,6 +61,18 @@ public class UserService {
         }
 
         userMapper.updateUserFromDto(dto, user);
+        return userMapper.toUserResponseDto(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponseDto changeEmail(UUID id, UserEmailUpdateDto dto) {
+        User user = findUserOrThrow(id);
+
+        if (!user.getEmail().equalsIgnoreCase(dto.email()) && userRepository.existsByEmailIgnoreCase(dto.email())) {
+            throw new ConflictException("Email is already registered");
+        }
+
+        user.setEmail(dto.email());
         return userMapper.toUserResponseDto(userRepository.save(user));
     }
 
