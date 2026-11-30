@@ -39,4 +39,10 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleConflict(ConflictException ex) {
         return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage());
     }
+
+    @ExceptionHandler(BadRequestException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiResponse<Void> handleBadRequest(BadRequestException ex) {
+        return ApiResponse.error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
 }
