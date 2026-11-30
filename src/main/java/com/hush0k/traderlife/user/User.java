@@ -2,12 +2,18 @@ package com.hush0k.traderlife.user;
 
 import com.hush0k.traderlife.shared.BaseEntity;
 import com.hush0k.traderlife.user.enums.TraderRank;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 
 import java.time.LocalDate;
 
@@ -17,6 +23,7 @@ import java.time.LocalDate;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Builder
 @Getter
+@Setter
 public class User extends BaseEntity {
 
     @Column(name = "username")
