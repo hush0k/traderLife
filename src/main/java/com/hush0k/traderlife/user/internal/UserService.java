@@ -52,9 +52,10 @@ public class UserService implements UserApi {
     @Override
     @Transactional
     public UserShortResponseDto createUser(UserCreateDto dto) {
-        if (userRepository.existsByUsername(dto.username())) {
+        if (userRepository.existsByUsernameIgnoreCase(dto.username())) {
             throw new ConflictException("Username is already taken");
         }
+        checkUsernameNotForeignEmail(dto.username(), null);
         if (userRepository.existsByEmailIgnoreCase(dto.email())) {
             throw new ConflictException("Email is already registered");
         }
@@ -70,7 +71,7 @@ public class UserService implements UserApi {
     @Override
     public Optional<UserAuthDto> authenticate(String login, String rawPassword) {
         Optional<User> found = userRepository.findByEmailIgnoreCase(login)
-                .or(() -> userRepository.findByUsername(login));
+                .or(() -> userRepository.findByUsernameIgnoreCase(login));
 
         if (found.isEmpty()) {
             passwordEncoder.matches(rawPassword, dummyHash);
@@ -84,12 +85,24 @@ public class UserService implements UserApi {
         return Optional.of(new UserAuthDto(user.getId(), user.getUsername(), user.getEmail()));
     }
 
+    private void checkUsernameNotForeignEmail(String username, UUID selfId) {
+        boolean clash = userRepository.findByEmailIgnoreCase(username)
+                .filter(other -> !other.getId().equals(selfId))
+                .isPresent();
+        if (clash) {
+            throw new ConflictException("Username is already taken");
+        }
+    }
+
     @Transactional
     public UserResponseDto updateUser(UUID id, UserUpdateDto dto) {
         User user = findUserOrThrow(id);
 
-        if (!user.getUsername().equals(dto.username()) && userRepository.existsByUsername(dto.username())) {
-            throw new ConflictException("Username is already taken");
+        if (!user.getUsername().equalsIgnoreCase(dto.username())) {
+            if (userRepository.existsByUsernameIgnoreCase(dto.username())) {
+                throw new ConflictException("Username is already taken");
+            }
+            checkUsernameNotForeignEmail(dto.username(), id);
         }
 
         userMapper.updateUserFromDto(dto, user);
@@ -101,6 +114,12 @@ public class UserService implements UserApi {
         User user = findUserOrThrow(id);
 
         if (!user.getEmail().equalsIgnoreCase(dto.email()) && userRepository.existsByEmailIgnoreCase(dto.email())) {
+            throw new ConflictException("Email is already registered");
+        }
+
+        if (!user.getEmail().equalsIgnoreCase(dto.email())
+                && userRepository.findByUsernameIgnoreCase(dto.email())
+                        .filter(other -> !other.getId().equals(id)).isPresent()) {
             throw new ConflictException("Email is already registered");
         }
 
