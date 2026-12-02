@@ -1,11 +1,12 @@
-package com.hush0k.traderlife.user;
+package com.hush0k.traderlife.user.internal;
 
 import com.hush0k.traderlife.shared.response.ApiResponse;
-import com.hush0k.traderlife.user.dto.request.UserCreateDto;
-import com.hush0k.traderlife.user.dto.request.UserEmailUpdateDto;
-import com.hush0k.traderlife.user.dto.request.UserPasswordUpdateDto;
-import com.hush0k.traderlife.user.dto.request.UserUpdateDto;
-import com.hush0k.traderlife.user.dto.response.UserResponseDto;
+import com.hush0k.traderlife.user.UserCreateDto;
+import com.hush0k.traderlife.user.UserShortResponseDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserPasswordUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.response.UserResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -80,7 +81,7 @@ public class UserController {
     })
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<UserResponseDto> createUser(@Valid @RequestBody UserCreateDto dto) {
+    public ApiResponse<UserShortResponseDto> createUser(@Valid @RequestBody UserCreateDto dto) {
         return ApiResponse.created(userService.createUser(dto));
     }
 

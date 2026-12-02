@@ -1,14 +1,17 @@
-package com.hush0k.traderlife.user;
+package com.hush0k.traderlife.user.internal;
 
 import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
 import com.hush0k.traderlife.shared.exception.NotFoundException;
-import com.hush0k.traderlife.user.dto.request.UserCreateDto;
-import com.hush0k.traderlife.user.dto.request.UserEmailUpdateDto;
-import com.hush0k.traderlife.user.dto.request.UserPasswordUpdateDto;
-import com.hush0k.traderlife.user.dto.request.UserUpdateDto;
-import com.hush0k.traderlife.user.dto.response.UserResponseDto;
-import com.hush0k.traderlife.user.enums.TraderRank;
+import com.hush0k.traderlife.user.UserApi;
+import com.hush0k.traderlife.user.UserAuthDto;
+import com.hush0k.traderlife.user.UserCreateDto;
+import com.hush0k.traderlife.user.UserShortResponseDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserPasswordUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.response.UserResponseDto;
+import com.hush0k.traderlife.user.internal.enums.TraderRank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,16 +19,27 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.annotation.PostConstruct;
+
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserService {
+public class UserService implements UserApi {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+
+    /** Used to burn the same CPU time when the user does not exist (anti timing-enumeration). */
+    private String dummyHash;
+
+    @PostConstruct
+    void initDummyHash() {
+        dummyHash = passwordEncoder.encode(UUID.randomUUID().toString());
+    }
 
     public Page<UserResponseDto> getAllUsers(Pageable pageable) {
         return userRepository.findAll(pageable).map(userMapper::toUserResponseDto);
@@ -35,8 +49,9 @@ public class UserService {
         return userMapper.toUserResponseDto(findUserOrThrow(id));
     }
 
+    @Override
     @Transactional
-    public UserResponseDto createUser(UserCreateDto dto) {
+    public UserShortResponseDto createUser(UserCreateDto dto) {
         if (userRepository.existsByUsername(dto.username())) {
             throw new ConflictException("Username is already taken");
         }
@@ -49,7 +64,24 @@ public class UserService {
         user.setExperience(0);
         user.setTraderRank(TraderRank.BEGINNER);
 
-        return userMapper.toUserResponseDto(userRepository.save(user));
+        return userMapper.toUserShortResponseDto(userRepository.save(user));
+    }
+
+    @Override
+    public Optional<UserAuthDto> authenticate(String login, String rawPassword) {
+        Optional<User> found = userRepository.findByEmailIgnoreCase(login)
+                .or(() -> userRepository.findByUsername(login));
+
+        if (found.isEmpty()) {
+            passwordEncoder.matches(rawPassword, dummyHash);
+            return Optional.empty();
+        }
+
+        User user = found.get();
+        if (!passwordEncoder.matches(rawPassword, user.getHashedPassword())) {
+            return Optional.empty();
+        }
+        return Optional.of(new UserAuthDto(user.getId(), user.getUsername(), user.getEmail()));
     }
 
     @Transactional

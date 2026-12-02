@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.user.dto.request;
+package com.hush0k.traderlife.user.internal.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
