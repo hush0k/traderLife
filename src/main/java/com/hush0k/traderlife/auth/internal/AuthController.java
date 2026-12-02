@@ -1,5 +1,6 @@
 package com.hush0k.traderlife.auth.internal;
 
+import com.hush0k.traderlife.auth.internal.dto.GoogleLoginRequest;
 import com.hush0k.traderlife.auth.internal.dto.LoginRequest;
 import com.hush0k.traderlife.auth.internal.dto.RefreshRequest;
 import com.hush0k.traderlife.auth.internal.dto.TokenResponse;
@@ -37,6 +38,14 @@ public class AuthController {
     public ResponseEntity<ApiResponse<TokenResponse>> login(@Valid @RequestBody LoginRequest request,
                                                             HttpServletRequest http) {
         return noStore(ApiResponse.ok(authService.login(request, http.getRemoteAddr())));
+    }
+
+    @Operation(summary = "Login with Google",
+            description = "Exchanges a Google ID token for the same token pair as /login. Creates the account on first "
+                    + "sign-in. Fails with 409 if the email is already registered with a password.")
+    @PostMapping(value = "/google", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<TokenResponse>> google(@Valid @RequestBody GoogleLoginRequest request) {
+        return noStore(ApiResponse.ok(authService.loginWithGoogle(request.idToken())));
     }
 
     @Operation(summary = "Refresh tokens",

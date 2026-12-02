@@ -21,8 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
@@ -79,10 +81,47 @@ public class UserService implements UserApi {
         }
 
         User user = found.get();
+        if (user.getHashedPassword() == null) {
+            passwordEncoder.matches(rawPassword, dummyHash);
+            return Optional.empty();
+        }
         if (!passwordEncoder.matches(rawPassword, user.getHashedPassword())) {
             return Optional.empty();
         }
         return Optional.of(new UserAuthDto(user.getId(), user.getUsername(), user.getEmail()));
+    }
+
+    @Override
+    @Transactional
+    public UserAuthDto findOrCreateGoogleUser(String googleSub, String email, String firstName, String lastName) {
+        User user = userRepository.findByGoogleSub(googleSub).orElseGet(() -> {
+            if (userRepository.existsByEmailIgnoreCase(email)) {
+                throw new ConflictException("Email is already registered; log in with your password");
+            }
+            return userRepository.save(User.builder()
+                    .username(generateUsername(email))
+                    .email(email)
+                    .googleSub(googleSub)
+                    .firstName(firstName)
+                    .lastName(lastName)
+                    .experience(0)
+                    .traderRank(TraderRank.BEGINNER)
+                    .build());
+        });
+        return new UserAuthDto(user.getId(), user.getUsername(), user.getEmail());
+    }
+
+    private String generateUsername(String email) {
+        String base = email.substring(0, email.indexOf('@')).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "");
+        if (base.length() < 3) {
+            base = "user" + base;
+        }
+        base = base.substring(0, Math.min(base.length(), 40));
+        String candidate = base;
+        while (userRepository.existsByUsernameIgnoreCase(candidate)) {
+            candidate = base + ThreadLocalRandom.current().nextInt(1000, 10000);
+        }
+        return candidate;
     }
 
     private void checkUsernameNotForeignEmail(String username, UUID selfId) {

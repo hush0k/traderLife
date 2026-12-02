@@ -35,6 +35,7 @@ public class AuthService {
     private final JwtProperties props;
     private final RefreshTokenRepository refreshTokenRepository;
     private final LoginAttemptLimiter loginAttemptLimiter;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -54,6 +55,14 @@ public class AuthService {
                 });
 
         loginAttemptLimiter.reset(key);
+        return issue(user.id(), UUID.randomUUID());
+    }
+
+    @Transactional
+    public TokenResponse loginWithGoogle(String idToken) {
+        GoogleIdentity identity = googleTokenVerifier.verify(idToken);
+        UserAuthDto user = userApi.findOrCreateGoogleUser(
+                identity.sub(), identity.email(), identity.givenName(), identity.familyName());
         return issue(user.id(), UUID.randomUUID());
     }
 

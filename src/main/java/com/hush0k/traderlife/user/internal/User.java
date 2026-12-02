@@ -35,6 +35,9 @@ public class User extends BaseEntity {
     @Column(name = "hashed_password")
     private String hashedPassword;
 
+    @Column(name = "google_sub")
+    private String googleSub;
+
     @Column(name = "first_name")
     private String firstName;
 
