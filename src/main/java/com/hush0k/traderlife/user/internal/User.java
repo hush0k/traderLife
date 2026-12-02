@@ -1,7 +1,7 @@
-package com.hush0k.traderlife.user;
+package com.hush0k.traderlife.user.internal;
 
 import com.hush0k.traderlife.shared.BaseEntity;
-import com.hush0k.traderlife.user.enums.TraderRank;
+import com.hush0k.traderlife.user.internal.enums.TraderRank;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,6 +34,9 @@ public class User extends BaseEntity {
 
     @Column(name = "hashed_password")
     private String hashedPassword;
+
+    @Column(name = "google_sub")
+    private String googleSub;
 
     @Column(name = "first_name")
     private String firstName;

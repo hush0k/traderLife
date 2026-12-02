@@ -4,7 +4,7 @@ WORKDIR /workspace
 
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
-RUN ./mvnw -B dependency:go-offline
+RUN ./mvnw -B dependency:resolve
 
 COPY src src
 RUN ./mvnw -B -q clean package -DskipTests

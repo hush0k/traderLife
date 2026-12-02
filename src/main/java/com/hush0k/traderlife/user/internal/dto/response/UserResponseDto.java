@@ -1,7 +1,7 @@
-package com.hush0k.traderlife.user.dto.response;
+package com.hush0k.traderlife.user.internal.dto.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.hush0k.traderlife.user.enums.TraderRank;
+import com.hush0k.traderlife.user.internal.enums.TraderRank;
 
 import java.time.LocalDate;
 import java.util.UUID;

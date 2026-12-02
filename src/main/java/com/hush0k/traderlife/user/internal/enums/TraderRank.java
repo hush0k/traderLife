@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.user.enums;
+package com.hush0k.traderlife.user.internal.enums;
 
 public enum TraderRank {
     BEGINNER(0),

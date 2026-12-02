@@ -1,8 +1,9 @@
-package com.hush0k.traderlife.user;
+package com.hush0k.traderlife.user.internal;
 
-import com.hush0k.traderlife.user.dto.request.UserCreateDto;
-import com.hush0k.traderlife.user.dto.request.UserUpdateDto;
-import com.hush0k.traderlife.user.dto.response.UserResponseDto;
+import com.hush0k.traderlife.user.UserCreateDto;
+import com.hush0k.traderlife.user.UserShortResponseDto;
+import com.hush0k.traderlife.user.internal.dto.request.UserUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.response.UserResponseDto;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -13,6 +14,7 @@ public interface UserMapper {
 
     User toUser(UserCreateDto dto);
     UserResponseDto toUserResponseDto(User user);
+    UserShortResponseDto toUserShortResponseDto(User user);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateUserFromDto(UserUpdateDto dto, @MappingTarget User user);
