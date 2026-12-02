@@ -7,6 +7,7 @@ import com.hush0k.traderlife.shared.response.ApiResponse;
 import com.hush0k.traderlife.user.UserCreateDto;
 import com.hush0k.traderlife.user.UserShortResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping(value = "/api/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
+@SecurityRequirements
 @Tag(name = "Auth", description = "Registration, login, token refresh and logout")
 public class AuthController {
 
