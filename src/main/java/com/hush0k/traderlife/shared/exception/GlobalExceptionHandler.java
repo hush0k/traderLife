@@ -57,4 +57,22 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleTooManyRequests(TooManyRequestsException ex) {
         return ApiResponse.error(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
     }
+
+    @ExceptionHandler(AccountDeletedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleAccountDeleted(AccountDeletedException ex) {
+        return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), ex.getCode());
+    }
+
+    @ExceptionHandler(UserAlreadyDeletedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleUserAlreadyDeleted(UserAlreadyDeletedException ex) {
+        return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "USER_ALREADY_DELETED");
+    }
+
+    @ExceptionHandler(UserNotDeletedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleUserNotDeleted(UserNotDeletedException ex) {
+        return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "USER_NOT_DELETED");
+    }
 }
