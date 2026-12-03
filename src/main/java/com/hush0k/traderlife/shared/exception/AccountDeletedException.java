@@ -9,6 +9,7 @@ import lombok.Getter;
 @Getter
 public class AccountDeletedException extends RuntimeException {
 
+    public static final String ACCOUNT_DELETED = "ACCOUNT_DELETED";
     public static final String EMAIL_DELETED = "ACCOUNT_DELETED_EMAIL";
     public static final String USERNAME_DELETED = "ACCOUNT_DELETED_USERNAME";
 
