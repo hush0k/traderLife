@@ -9,13 +9,16 @@ import com.hush0k.traderlife.shared.exception.UserNotDeletedException;
 import com.hush0k.traderlife.user.UserApi;
 import com.hush0k.traderlife.user.UserAuthDto;
 import com.hush0k.traderlife.user.UserCreateDto;
+import com.hush0k.traderlife.user.UserDeletedEvent;
 import com.hush0k.traderlife.user.UserShortResponseDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserPasswordUpdateDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.response.DeletedUserResponseDto;
 import com.hush0k.traderlife.user.internal.dto.response.UserResponseDto;
 import com.hush0k.traderlife.user.internal.enums.TraderRank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,6 +41,7 @@ public class UserService implements UserApi {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     private String dummyHash;
 
@@ -47,15 +51,15 @@ public class UserService implements UserApi {
     }
 
     public Page<UserResponseDto> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable).map(userMapper::toUserResponseDto);
+        return userRepository.findByDeletedFalse(pageable).map(userMapper::toUserResponseDto);
     }
 
     public UserResponseDto getUserById(UUID id) {
-        return userMapper.toUserResponseDto(findUserOrThrow(id));
+        return userMapper.toUserResponseDto(findActiveUserOrThrow(id));
     }
 
-    public Page<UserResponseDto> getDeletedUsers(Pageable pageable) {
-        return userRepository.findByDeletedTrue(pageable).map(userMapper::toUserResponseDto);
+    public Page<DeletedUserResponseDto> getDeletedUsers(Pageable pageable) {
+        return userRepository.findByDeletedTrue(pageable).map(userMapper::toDeletedUserResponseDto);
     }
 
     @Override
@@ -103,6 +107,10 @@ public class UserService implements UserApi {
         if (!passwordEncoder.matches(rawPassword, user.getHashedPassword())) {
             return Optional.empty();
         }
+        if (user.isDeleted()) {
+            throw new AccountDeletedException(AccountDeletedException.ACCOUNT_DELETED,
+                    "This account was deleted. You can restore it");
+        }
         return Optional.of(new UserAuthDto(user.getId(), user.getUsername(), user.getEmail()));
     }
 
@@ -123,6 +131,10 @@ public class UserService implements UserApi {
                     .traderRank(TraderRank.BEGINNER)
                     .build());
         });
+        if (user.isDeleted()) {
+            throw new AccountDeletedException(AccountDeletedException.ACCOUNT_DELETED,
+                    "This account was deleted. You can restore it");
+        }
         return new UserAuthDto(user.getId(), user.getUsername(), user.getEmail());
     }
 
@@ -150,7 +162,7 @@ public class UserService implements UserApi {
 
     @Transactional
     public UserResponseDto updateUser(UUID id, UserUpdateDto dto) {
-        User user = findUserOrThrow(id);
+        User user = findActiveUserOrThrow(id);
 
         if (!user.getUsername().equalsIgnoreCase(dto.username())) {
             if (userRepository.existsByUsernameIgnoreCase(dto.username())) {
@@ -165,7 +177,7 @@ public class UserService implements UserApi {
 
     @Transactional
     public UserResponseDto changeEmail(UUID id, UserEmailUpdateDto dto) {
-        User user = findUserOrThrow(id);
+        User user = findActiveUserOrThrow(id);
 
         if (!user.getEmail().equalsIgnoreCase(dto.email()) && userRepository.existsByEmailIgnoreCase(dto.email())) {
             throw new ConflictException("Email is already registered");
@@ -183,7 +195,7 @@ public class UserService implements UserApi {
 
     @Transactional
     public void changePassword(UUID id, UserPasswordUpdateDto dto) {
-        User user = findUserOrThrow(id);
+        User user = findActiveUserOrThrow(id);
 
         if (!passwordEncoder.matches(dto.oldPassword(), user.getHashedPassword())) {
             throw new BadRequestException("Old password is incorrect");
@@ -217,7 +229,15 @@ public class UserService implements UserApi {
         user.setDeleted(true);
         user.setDeletedAt(Instant.now());
         userRepository.save(user);
+        eventPublisher.publishEvent(new UserDeletedEvent(id));
+    }
 
+    private User findActiveUserOrThrow(UUID id) {
+        User user = findUserOrThrow(id);
+        if (user.isDeleted()) {
+            throw new NotFoundException("User", id);
+        }
+        return user;
     }
 
     private User findUserOrThrow(UUID id) {

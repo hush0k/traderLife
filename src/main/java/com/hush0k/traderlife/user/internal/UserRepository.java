@@ -21,6 +21,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
 
     Optional<User> findByGoogleSub(String googleSub);
 
+    Page<User> findByDeletedFalse(Pageable pageable);
+
     Page<User> findByDeletedTrue(Pageable pageable);
 
     Optional<User> findByUsernameIgnoreCase(String username);
