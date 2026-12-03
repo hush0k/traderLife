@@ -54,6 +54,10 @@ public class UserService implements UserApi {
         return userMapper.toUserResponseDto(findUserOrThrow(id));
     }
 
+    public Page<UserResponseDto> getDeletedUsers(Pageable pageable) {
+        return userRepository.findByDeletedTrue(pageable).map(userMapper::toUserResponseDto);
+    }
+
     @Override
     @Transactional
     public UserShortResponseDto createUser(UserCreateDto dto) {
