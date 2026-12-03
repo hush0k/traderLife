@@ -182,6 +182,22 @@ public class UserController {
         return ApiResponse.ok("User deleted");
     }
 
+    @Operation(summary = "Restore user", description = "Restores a previously deleted (soft-deleted) user.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "User restored"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404", description = "User not found",
+                    content = @Content(schema = @Schema(implementation = ApiResponse.class),
+                            examples = @ExampleObject(value = NOT_FOUND_EXAMPLE)))
+    })
+    @PostMapping("/{id}/restore")
+    public ApiResponse<UserResponseDto> restoreUser(
+            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
+            @PathVariable UUID id) {
+        return ApiResponse.ok("User restored", userService.restoreUser(id));
+    }
+
     private static final String NOT_FOUND_EXAMPLE = """
             {
               "timestamp": "2026-12-03T10:15:30Z",

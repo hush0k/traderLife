@@ -1,8 +1,11 @@
 package com.hush0k.traderlife.user.internal;
 
+import com.hush0k.traderlife.shared.exception.AccountDeletedException;
 import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
 import com.hush0k.traderlife.shared.exception.NotFoundException;
+import com.hush0k.traderlife.shared.exception.UserAlreadyDeletedException;
+import com.hush0k.traderlife.shared.exception.UserNotDeletedException;
 import com.hush0k.traderlife.user.UserApi;
 import com.hush0k.traderlife.user.UserAuthDto;
 import com.hush0k.traderlife.user.UserCreateDto;
@@ -21,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.annotation.PostConstruct;
 
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,7 +39,6 @@ public class UserService implements UserApi {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
 
-    /** Used to burn the same CPU time when the user does not exist (anti timing-enumeration). */
     private String dummyHash;
 
     @PostConstruct
@@ -55,10 +58,18 @@ public class UserService implements UserApi {
     @Transactional
     public UserShortResponseDto createUser(UserCreateDto dto) {
         if (userRepository.existsByUsernameIgnoreCase(dto.username())) {
+            if (userRepository.userDeletedByUsername(dto.username())) {
+                throw new AccountDeletedException(AccountDeletedException.USERNAME_DELETED,
+                        "An account with this username was deleted. You can restore it");
+            }
             throw new ConflictException("Username is already taken");
         }
         checkUsernameNotForeignEmail(dto.username(), null);
         if (userRepository.existsByEmailIgnoreCase(dto.email())) {
+            if (userRepository.userDeletedByEmail(dto.email())) {
+                throw new AccountDeletedException(AccountDeletedException.EMAIL_DELETED,
+                        "An account with this email was deleted. You can restore it");
+            }
             throw new ConflictException("Email is already registered");
         }
 
@@ -179,8 +190,30 @@ public class UserService implements UserApi {
     }
 
     @Transactional
+    public UserResponseDto restoreUser(UUID id) {
+        User user = findUserOrThrow(id);
+
+        if (!user.isDeleted()) {
+            throw new UserNotDeletedException("User is not deleted");
+        }
+
+        user.setDeleted(false);
+        user.setDeletedAt(null);
+        return userMapper.toUserResponseDto(userRepository.save(user));
+    }
+
+    @Transactional
     public void deleteUser(UUID id) {
-        userRepository.delete(findUserOrThrow(id));
+        User user = findUserOrThrow(id);
+
+        if (user.isDeleted()) {
+            throw new UserAlreadyDeletedException("User is already deleted");
+        }
+
+        user.setDeleted(true);
+        user.setDeletedAt(Instant.now());
+        userRepository.save(user);
+
     }
 
     private User findUserOrThrow(UUID id) {
