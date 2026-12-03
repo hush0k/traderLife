@@ -6,6 +6,7 @@ import com.hush0k.traderlife.user.UserShortResponseDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserPasswordUpdateDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserUpdateDto;
+import com.hush0k.traderlife.user.internal.dto.response.DeletedUserResponseDto;
 import com.hush0k.traderlife.user.internal.dto.response.UserResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -47,7 +48,21 @@ public class UserController {
         return ApiResponse.ok(userService.getAllUsers(pageable));
     }
 
-    @Operation(summary = "Get user by ID", description = "Returns a single user by their UUID.")
+    @Operation(
+            summary = "Get deleted users",
+            description = "Returns a paginated list of soft-deleted users. Supports `page`, `size` and `sort` "
+                    + "query parameters."
+    )
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "Page of deleted users returned")
+    })
+    @GetMapping("/deleted")
+    public ApiResponse<Page<DeletedUserResponseDto>> getDeletedUsers(@ParameterObject Pageable pageable) {
+        return ApiResponse.ok(userService.getDeletedUsers(pageable));
+    }
+
+    @Operation(summary = "Get user by ID",description = "Returns a single user by their UUID.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "200", description = "User found"),
@@ -165,14 +180,17 @@ public class UserController {
         return ApiResponse.ok("Password changed");
     }
 
-    @Operation(summary = "Delete user", description = "Permanently deletes the user.")
+    @Operation(summary = "Delete user", description = "Soft-deletes the user: the account is marked as deleted and can be restored later.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "200", description = "User deleted"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "404", description = "User not found",
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
-                            examples = @ExampleObject(value = NOT_FOUND_EXAMPLE)))
+                            examples = @ExampleObject(value = NOT_FOUND_EXAMPLE))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "409", description = "User is already deleted (code USER_ALREADY_DELETED)",
+                    content = @Content(schema = @Schema(implementation = ApiResponse.class)))
     })
     @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteUser(
@@ -180,6 +198,25 @@ public class UserController {
             @PathVariable UUID id) {
         userService.deleteUser(id);
         return ApiResponse.ok("User deleted");
+    }
+
+    @Operation(summary = "Restore user", description = "Restores a previously deleted (soft-deleted) user.")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "200", description = "User restored"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "404", description = "User not found",
+                    content = @Content(schema = @Schema(implementation = ApiResponse.class),
+                            examples = @ExampleObject(value = NOT_FOUND_EXAMPLE))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                    responseCode = "409", description = "User is not deleted (code USER_NOT_DELETED)",
+                    content = @Content(schema = @Schema(implementation = ApiResponse.class)))
+    })
+    @PostMapping("/{id}/restore")
+    public ApiResponse<UserResponseDto> restoreUser(
+            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
+            @PathVariable UUID id) {
+        return ApiResponse.ok("User restored", userService.restoreUser(id));
     }
 
     private static final String NOT_FOUND_EXAMPLE = """
