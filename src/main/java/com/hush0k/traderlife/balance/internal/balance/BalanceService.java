@@ -1,6 +1,7 @@
 package com.hush0k.traderlife.balance.internal.balance;
 
-import com.hush0k.traderlife.balance.internal.balance.dto.request.BalanceCreateDto;
+import com.hush0k.traderlife.balance.BalanceApi;
+import com.hush0k.traderlife.balance.BalanceCreateDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.BalanceResponseDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.ShortBalacneResponseDto;
 import com.hush0k.traderlife.balance.internal.enums.BalanceStatus;
@@ -19,11 +20,12 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class BalanceService {
+public class BalanceService implements BalanceApi {
 
     private final BalanceRepository balanceRepository;
     private final BalanceMapper balanceMapper;
 
+    @Override
     @Transactional
     public BalanceResponseDto createBalance(BalanceCreateDto dto) {
 

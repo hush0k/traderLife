@@ -1,6 +1,6 @@
 package com.hush0k.traderlife.balance.internal.balance;
 
-import com.hush0k.traderlife.balance.internal.balance.dto.request.BalanceCreateDto;
+import com.hush0k.traderlife.balance.BalanceCreateDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.BalanceResponseDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.ShortBalacneResponseDto;
 import org.mapstruct.Mapper;

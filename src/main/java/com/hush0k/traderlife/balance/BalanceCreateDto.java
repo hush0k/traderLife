@@ -1,12 +1,12 @@
-package com.hush0k.traderlife.balance.internal.balance.dto.request;
+package com.hush0k.traderlife.balance;
 
 import com.hush0k.traderlife.balance.internal.enums.Currency;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
+import lombok.Builder;
 
 import java.util.UUID;
 
+@Builder
 public record BalanceCreateDto(
 
         @NotNull
@@ -14,4 +14,10 @@ public record BalanceCreateDto(
 
         Currency currency
 
-) {}
+) {
+    public BalanceCreateDto {
+        if (currency == null) {
+            currency = Currency.USD;
+        }
+    }
+}
