@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.balance.internal;
+package com.hush0k.traderlife.balance.internal.balanceHistory.dto.request;
 
 import java.math.BigDecimal;
 

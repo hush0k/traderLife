@@ -1,5 +1,6 @@
-package com.hush0k.traderlife.balance.internal;
+package com.hush0k.traderlife.balance.internal.balance;
 
+import com.hush0k.traderlife.balance.internal.balanceHistory.BalanceHistory;
 import com.hush0k.traderlife.balance.internal.enums.BalanceStatus;
 import com.hush0k.traderlife.balance.internal.enums.Currency;
 import com.hush0k.traderlife.shared.BaseEntity;
