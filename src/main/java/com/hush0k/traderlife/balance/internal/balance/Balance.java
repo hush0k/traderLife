@@ -8,6 +8,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -19,6 +20,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,10 +38,12 @@ public class Balance extends BaseEntity {
 
     @Column(name = "balance")
     @PositiveOrZero
-    private BigDecimal balance;
+    @Builder.Default
+    private BigDecimal balance = BigDecimal.ZERO;
 
-    @OneToMany(mappedBy = "balance")
-    private List<BalanceHistory> history;
+    @OneToMany(mappedBy = "balance", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<BalanceHistory> history = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(name = "balance_status")
@@ -47,7 +51,8 @@ public class Balance extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "currency")
-    private Currency currency;
+    @Builder.Default
+    private Currency currency = Currency.USD;
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
