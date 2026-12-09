@@ -75,4 +75,10 @@ public class GlobalExceptionHandler {
     public ApiResponse<Void> handleUserNotDeleted(UserNotDeletedException ex) {
         return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "USER_NOT_DELETED");
     }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleInsufficientFunds(InsufficientFundsException ex) {
+        return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "INSUFFICIENT_FUNDS");
+    }
 }
