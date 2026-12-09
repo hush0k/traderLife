@@ -18,12 +18,18 @@ public record ApiResponse<T>(
 
         String message,
 
+        String code,
+
         T body
 
 ) {
 
     public static <T> ApiResponse<T> of(HttpStatus status, String message, T body) {
-        return new ApiResponse<>(Instant.now(), status.value(), status.name(), message, body);
+        return new ApiResponse<>(Instant.now(), status.value(), status.name(), message, null, body);
+    }
+
+    public static ApiResponse<Void> error(HttpStatus status, String message, String code) {
+        return new ApiResponse<>(Instant.now(), status.value(), status.name(), message, code, null);
     }
 
     public static <T> ApiResponse<T> ok(T body) {

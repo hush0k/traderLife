@@ -15,6 +15,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
@@ -53,5 +54,12 @@ public class User extends BaseEntity {
     @Column(name = "trader_rank")
     @Enumerated(EnumType.STRING)
     private TraderRank traderRank;
+
+    @Column(name = "is_deleted",  nullable = false)
+    @Builder.Default
+    private boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
 }
