@@ -1,9 +1,9 @@
-package com.hush0k.traderlife.balance.internal;
+package com.hush0k.traderlife.balance.internal.balanceHistory;
 
+import com.hush0k.traderlife.balance.internal.balance.Balance;
+import com.hush0k.traderlife.balance.internal.balanceHistory.dto.request.ProductInfo;
 import com.hush0k.traderlife.balance.internal.enums.Currency;
 import com.hush0k.traderlife.balance.internal.enums.OperationType;
-import com.hush0k.traderlife.shared.BaseEntity;
-import com.hush0k.traderlife.user.internal.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
