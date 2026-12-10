@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.balance.internal.enums;
+package com.hush0k.traderlife.shared.enums;
 
 public enum Currency {
     USD,
