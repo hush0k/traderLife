@@ -3,6 +3,7 @@ package com.hush0k.traderlife.balance.internal.balanceHistory;
 import com.hush0k.traderlife.balance.internal.balanceHistory.dto.request.BalanceHistoryCreateDto;
 import com.hush0k.traderlife.balance.internal.balanceHistory.dto.response.BalanceHistoryResponseDto;
 import com.hush0k.traderlife.shared.response.ApiResponse;
+import com.hush0k.traderlife.shared.security.CurrentUserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -51,22 +52,9 @@ public class BalanceHistoryController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<BalanceHistoryResponseDto> createBalanceHistory(
-            @Valid @RequestBody BalanceHistoryCreateDto balanceCreateDto) {
-        return ApiResponse.created(balanceHistoryService.createBalanceHistory(balanceCreateDto));
-    }
-
-    @Operation(
-            summary = "Get all balance history",
-            description = "Returns a paginated list of all history records. Supports `page`, `size` and `sort` "
-                    + "query parameters."
-    )
-    @ApiResponses({
-            @io.swagger.v3.oas.annotations.responses.ApiResponse(
-                    responseCode = "200", description = "Page of history records returned")
-    })
-    @GetMapping
-    public ApiResponse<Page<BalanceHistoryResponseDto>> getBalanceHistories(@ParameterObject Pageable pageable) {
-        return ApiResponse.ok(balanceHistoryService.getBalanceHistory(pageable));
+            @Valid @RequestBody BalanceHistoryCreateDto balanceCreateDto,
+            @CurrentUserId UUID userId) {
+        return ApiResponse.created(balanceHistoryService.createBalanceHistory(balanceCreateDto, userId));
     }
 
     @Operation(summary = "Get balance history record by ID", description = "Returns a single history record by its UUID.")
@@ -81,8 +69,9 @@ public class BalanceHistoryController {
     @GetMapping("/{id}")
     public ApiResponse<BalanceHistoryResponseDto> getBalanceHistoryById(
             @Parameter(description = "History record UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
-        return ApiResponse.ok(balanceHistoryService.getBalanceHistoryById(id));
+            @PathVariable UUID id,
+            @CurrentUserId UUID userId) {
+        return ApiResponse.ok(balanceHistoryService.getBalanceHistoryById(id, userId));
     }
 
     @Operation(
@@ -102,8 +91,9 @@ public class BalanceHistoryController {
     public ApiResponse<Page<BalanceHistoryResponseDto>> getBalanceHistoryByUserId(
             @Parameter(description = "Balance UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
             @PathVariable UUID balanceId,
-            @ParameterObject Pageable pageable) {
-        return ApiResponse.ok(balanceHistoryService.getBalanceHistoryByBalanceId(balanceId, pageable));
+            @ParameterObject Pageable pageable,
+            @CurrentUserId UUID userId) {
+        return ApiResponse.ok(balanceHistoryService.getBalanceHistoryByBalanceId(balanceId, pageable, userId));
     }
 
     private static final String NOT_FOUND_EXAMPLE = """

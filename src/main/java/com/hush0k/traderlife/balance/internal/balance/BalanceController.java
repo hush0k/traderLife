@@ -3,7 +3,10 @@ package com.hush0k.traderlife.balance.internal.balance;
 import com.hush0k.traderlife.balance.BalanceCreateDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.BalanceResponseDto;
 import com.hush0k.traderlife.balance.internal.balance.dto.response.ShortBalacneResponseDto;
+import com.hush0k.traderlife.balance.internal.balance.dto.request.BalanceCreateRequest;
+import com.hush0k.traderlife.shared.enums.Currency;
 import com.hush0k.traderlife.shared.response.ApiResponse;
+import com.hush0k.traderlife.shared.security.CurrentUserId;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -36,7 +39,7 @@ public class BalanceController {
 
     private final BalanceService balanceService;
 
-    @Operation(summary = "Create balance", description = "Creates a new balance for a user.")
+    @Operation(summary = "Create balance", description = "Creates a new balance for the authenticated user.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "201", description = "Balance created"),
@@ -51,8 +54,12 @@ public class BalanceController {
     })
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<BalanceResponseDto> createBalance(@Valid @RequestBody BalanceCreateDto balanceCreateDto) {
-        return ApiResponse.created(balanceService.createBalance(balanceCreateDto));
+    public ApiResponse<BalanceResponseDto> createBalance(
+            @Valid @RequestBody(required = false) BalanceCreateRequest request,
+            @CurrentUserId UUID userId) {
+        Currency currency = request == null ? null : request.currency();
+        BalanceCreateDto dto = BalanceCreateDto.builder().userId(userId).currency(currency).build();
+        return ApiResponse.created(balanceService.createBalance(dto));
     }
 
     @Operation(summary = "Get balance by ID", description = "Returns a single balance by its UUID.")
@@ -67,11 +74,12 @@ public class BalanceController {
     @GetMapping("/{id}")
     public ApiResponse<BalanceResponseDto> getBalance(
             @Parameter(description = "Balance UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
-        return ApiResponse.ok(balanceService.getBalance(id));
+            @PathVariable UUID id,
+            @CurrentUserId UUID userId) {
+        return ApiResponse.ok(balanceService.getBalance(id, userId));
     }
 
-    @Operation(summary = "Get balances by user", description = "Returns a short list of all balances of the given user.")
+    @Operation(summary = "Get my balances", description = "Returns a short list of all balances of the authenticated user.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "200", description = "List of balances returned"),
@@ -80,10 +88,8 @@ public class BalanceController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
                             examples = @ExampleObject(value = NOT_FOUND_EXAMPLE)))
     })
-    @GetMapping("/by-user/{userId}")
-    public ApiResponse<List<ShortBalacneResponseDto>> getAllBalances(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID userId) {
+    @GetMapping("/my")
+    public ApiResponse<List<ShortBalacneResponseDto>> getAllBalances(@CurrentUserId UUID userId) {
         return ApiResponse.ok(balanceService.getBalancesByUserId(userId));
     }
 
@@ -99,8 +105,9 @@ public class BalanceController {
     @DeleteMapping("/{id}")
     public ApiResponse<Void> closeBalance(
             @Parameter(description = "Balance UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
-        balanceService.closeBalance(id);
+            @PathVariable UUID id,
+            @CurrentUserId UUID userId) {
+        balanceService.closeBalance(id, userId);
         return ApiResponse.ok("Balance is closed");
     }
 
@@ -116,8 +123,9 @@ public class BalanceController {
     @DeleteMapping("/suspend/{id}")
     public ApiResponse<Void> suspendBalance(
             @Parameter(description = "Balance UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
-        balanceService.suspendBalance(id);
+            @PathVariable UUID id,
+            @CurrentUserId UUID userId) {
+        balanceService.suspendBalance(id, userId);
         return ApiResponse.ok("Balance is suspended");
     }
 
@@ -133,8 +141,9 @@ public class BalanceController {
     @PatchMapping("/resume/{id}")
     public ApiResponse<BalanceResponseDto> resumeBalance(
             @Parameter(description = "Balance UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
-        return ApiResponse.ok(balanceService.resumeBalance(id));
+            @PathVariable UUID id,
+            @CurrentUserId UUID userId) {
+        return ApiResponse.ok(balanceService.resumeBalance(id, userId));
     }
 
     private static final String NOT_FOUND_EXAMPLE = """
@@ -151,6 +160,6 @@ public class BalanceController {
               "status_code": 400,
               "error": "BAD_REQUEST",
               "message": "Validation failed",
-              "body": { "userId": "must not be null" }
+              "body": { "currency": "invalid value" }
             }""";
 }
