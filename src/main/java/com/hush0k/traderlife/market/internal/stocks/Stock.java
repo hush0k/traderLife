@@ -102,6 +102,9 @@ public class Stock extends BaseEntity {
     @Column(name = "change_percent")
     private BigDecimal changePercent;
 
+    @Column(name = "change_money")
+    private BigDecimal changeMoney;
+
     @Column(name = "price_updated_at")
     private LocalDateTime priceUpdatedAt;
 
