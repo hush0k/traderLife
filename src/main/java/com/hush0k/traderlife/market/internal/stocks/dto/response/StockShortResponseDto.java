@@ -14,6 +14,7 @@ public record StockShortResponseDto(
         String logoUrl,
         BigDecimal price,
         BigDecimal changePercent,
+        BigDecimal changeMoney,
         LocalDateTime priceUpdatedAt
 ) {
 }

@@ -33,6 +33,7 @@ public record StockResponseDto(
         BigDecimal shareOutstanding,
         BigDecimal price,
         BigDecimal changePercent,
+        BigDecimal changeMoney,
         LocalDateTime priceUpdatedAt
 ) {
 }
