@@ -17,9 +17,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "stock")
+@Table(name = "stocks")
 @Setter
 @Getter
 @NoArgsConstructor
@@ -91,4 +92,17 @@ public class Stock extends BaseEntity {
 
     @Column(name = "share_outstanding")
     private BigDecimal shareOutstanding;
+
+    @Column(name = "popularity_rank")
+    private Integer popularityRank;
+
+    @Column(name = "price")
+    private BigDecimal price;
+
+    @Column(name = "change_percent")
+    private BigDecimal changePercent;
+
+    @Column(name = "price_updated_at")
+    private LocalDateTime priceUpdatedAt;
+
 }
