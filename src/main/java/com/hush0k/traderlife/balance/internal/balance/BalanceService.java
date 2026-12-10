@@ -7,6 +7,7 @@ import com.hush0k.traderlife.balance.internal.balance.dto.response.ShortBalacneR
 import com.hush0k.traderlife.balance.internal.enums.BalanceStatus;
 import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
+import com.hush0k.traderlife.shared.exception.ForbiddenException;
 import com.hush0k.traderlife.shared.exception.InsufficientFundsException;
 import com.hush0k.traderlife.shared.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -37,9 +38,9 @@ public class BalanceService implements BalanceApi {
 
 
     @Transactional
-    public void closeBalance(UUID balanceId) {
+    public void closeBalance(UUID balanceId, UUID userId) {
 
-        Balance balance = findBalanceOrThrow(balanceId);
+        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
 
         checkBalanceRoots(balance);
 
@@ -50,8 +51,8 @@ public class BalanceService implements BalanceApi {
 
 
     @Transactional
-    public void suspendBalance(UUID balanceId) {
-        Balance balance = findBalanceOrThrow(balanceId);
+    public void suspendBalance(UUID balanceId, UUID userId) {
+        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
 
         checkBalanceRoots(balance);
 
@@ -93,8 +94,8 @@ public class BalanceService implements BalanceApi {
 
 
     @Transactional
-    public BalanceResponseDto resumeBalance(UUID balanceId) {
-        Balance balance = findBalanceOrThrow(balanceId);
+    public BalanceResponseDto resumeBalance(UUID balanceId, UUID userId) {
+        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
 
         switch(balance.getBalanceStatus()) {
             case CLOSED: throw new ConflictException("Balance with id: " + balanceId + " is closed");
@@ -115,8 +116,8 @@ public class BalanceService implements BalanceApi {
 
 
     @Transactional(readOnly = true)
-    public BalanceResponseDto getBalance(UUID balanceId) {
-        Balance balance = findBalanceOrThrow(balanceId);
+    public BalanceResponseDto getBalance(UUID balanceId, UUID userId) {
+        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
         return balanceMapper.toBalanceResponseDto(balance);
     }
 
@@ -125,6 +126,14 @@ public class BalanceService implements BalanceApi {
         return balanceRepository.findById(balanceId).orElseThrow(
                 () -> new NotFoundException("Balance with id: " + balanceId + " not found")
         );
+    }
+
+    private Balance findOwnedBalanceOrThrow(UUID balanceId, UUID userId) {
+        Balance balance = findBalanceOrThrow(balanceId);
+        if (!balance.getUserId().equals(userId)) {
+            throw new ForbiddenException("You do not have access to this balance");
+        }
+        return balance;
     }
 
     private void checkBalanceRoots(Balance balance) {
