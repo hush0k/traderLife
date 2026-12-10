@@ -1,6 +1,6 @@
 package com.hush0k.traderlife.balance.internal.balanceHistory.dto.request;
 
-import com.hush0k.traderlife.balance.internal.enums.Currency;
+import com.hush0k.traderlife.shared.enums.Currency;
 import com.hush0k.traderlife.balance.internal.enums.OperationType;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -12,7 +12,7 @@ import java.util.UUID;
 public record BalanceHistoryCreateDto(
 
         @NotNull
-        UUID balance_id,
+        UUID balanceId,
 
         @NotNull
         OperationType operationType,

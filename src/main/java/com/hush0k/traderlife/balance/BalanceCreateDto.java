@@ -1,6 +1,6 @@
 package com.hush0k.traderlife.balance;
 
-import com.hush0k.traderlife.balance.internal.enums.Currency;
+import com.hush0k.traderlife.shared.enums.Currency;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
