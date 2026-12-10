@@ -1,5 +1,7 @@
 package com.hush0k.traderlife.user.internal;
 
+import com.hush0k.traderlife.balance.BalanceApi;
+import com.hush0k.traderlife.balance.BalanceCreateDto;
 import com.hush0k.traderlife.shared.exception.AccountDeletedException;
 import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
@@ -42,6 +44,7 @@ public class UserService implements UserApi {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
+    private final BalanceApi balanceApi;
 
     private String dummyHash;
 
@@ -86,7 +89,11 @@ public class UserService implements UserApi {
         user.setExperience(0);
         user.setTraderRank(TraderRank.BEGINNER);
 
-        return userMapper.toUserShortResponseDto(userRepository.save(user));
+        User saved = userRepository.save(user);
+
+        balanceApi.createBalance(BalanceCreateDto.builder().userId(saved.getId()).build());
+
+        return userMapper.toUserShortResponseDto(saved);
     }
 
     @Override

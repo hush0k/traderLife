@@ -52,6 +52,12 @@ public class GlobalExceptionHandler {
         return ApiResponse.error(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ApiResponse<Void> handleForbidden(ForbiddenException ex) {
+        return ApiResponse.error(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
     @ExceptionHandler(TooManyRequestsException.class)
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
     public ApiResponse<Void> handleTooManyRequests(TooManyRequestsException ex) {
@@ -74,5 +80,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiResponse<Void> handleUserNotDeleted(UserNotDeletedException ex) {
         return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "USER_NOT_DELETED");
+    }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleInsufficientFunds(InsufficientFundsException ex) {
+        return ApiResponse.error(HttpStatus.CONFLICT, ex.getMessage(), "INSUFFICIENT_FUNDS");
     }
 }

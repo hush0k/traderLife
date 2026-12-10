@@ -1,6 +1,7 @@
 package com.hush0k.traderlife.user.internal;
 
 import com.hush0k.traderlife.shared.response.ApiResponse;
+import com.hush0k.traderlife.shared.security.CurrentUserId;
 import com.hush0k.traderlife.user.UserCreateDto;
 import com.hush0k.traderlife.user.UserShortResponseDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
@@ -27,7 +28,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping(value = "/api/users", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/api/v1/users", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Tag(name = "Users", description = "User management: registration, profile, email, password and deletion")
 public class UserController {
@@ -62,7 +63,7 @@ public class UserController {
         return ApiResponse.ok(userService.getDeletedUsers(pageable));
     }
 
-    @Operation(summary = "Get user by ID",description = "Returns a single user by their UUID.")
+    @Operation(summary = "Get current user",description = "Returns the authenticated user.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(
                     responseCode = "200", description = "User found"),
@@ -71,10 +72,9 @@ public class UserController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
                             examples = @ExampleObject(value = NOT_FOUND_EXAMPLE)))
     })
-    @GetMapping("/{id}")
+    @GetMapping("/me")
     public ApiResponse<UserResponseDto> getUserById(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
+            @CurrentUserId UUID id) {
         return ApiResponse.ok(userService.getUserById(id));
     }
 
@@ -121,10 +121,9 @@ public class UserController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
                             examples = @ExampleObject(value = CONFLICT_EXAMPLE)))
     })
-    @PatchMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(value = "/me", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<UserResponseDto> updateUser(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id,
+            @CurrentUserId UUID id,
             @Valid @RequestBody UserUpdateDto dto) {
         return ApiResponse.ok(userService.updateUser(id, dto));
     }
@@ -146,10 +145,9 @@ public class UserController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
                             examples = @ExampleObject(value = CONFLICT_EXAMPLE)))
     })
-    @PatchMapping(value = "/{id}/email", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(value = "/me/email", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<UserResponseDto> changeEmail(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id,
+            @CurrentUserId UUID id,
             @Valid @RequestBody UserEmailUpdateDto dto) {
         return ApiResponse.ok(userService.changeEmail(id, dto));
     }
@@ -171,10 +169,9 @@ public class UserController {
                     content = @Content(schema = @Schema(implementation = ApiResponse.class),
                             examples = @ExampleObject(value = NOT_FOUND_EXAMPLE)))
     })
-    @PatchMapping(value = "/{id}/password", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PatchMapping(value = "/me/password", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<Void> changePassword(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id,
+            @CurrentUserId UUID id,
             @Valid @RequestBody UserPasswordUpdateDto dto) {
         userService.changePassword(id, dto);
         return ApiResponse.ok("Password changed");
@@ -192,10 +189,9 @@ public class UserController {
                     responseCode = "409", description = "User is already deleted (code USER_ALREADY_DELETED)",
                     content = @Content(schema = @Schema(implementation = ApiResponse.class)))
     })
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/me")
     public ApiResponse<Void> deleteUser(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
+            @CurrentUserId UUID id) {
         userService.deleteUser(id);
         return ApiResponse.ok("User deleted");
     }
@@ -212,10 +208,9 @@ public class UserController {
                     responseCode = "409", description = "User is not deleted (code USER_NOT_DELETED)",
                     content = @Content(schema = @Schema(implementation = ApiResponse.class)))
     })
-    @PostMapping("/{id}/restore")
+    @PostMapping("/me/restore")
     public ApiResponse<UserResponseDto> restoreUser(
-            @Parameter(description = "User UUID", example = "3fa85f64-5717-4562-b3fc-2c963f66afa6")
-            @PathVariable UUID id) {
+            @CurrentUserId UUID id) {
         return ApiResponse.ok("User restored", userService.restoreUser(id));
     }
 
