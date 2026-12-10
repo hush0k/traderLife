@@ -89,10 +89,11 @@ public class UserService implements UserApi {
         user.setExperience(0);
         user.setTraderRank(TraderRank.BEGINNER);
 
-        BalanceCreateDto balanceCreateDto = BalanceCreateDto.builder().userId(user.getId()).build();
-        balanceApi.createBalance(balanceCreateDto);
+        User saved = userRepository.save(user);
 
-        return userMapper.toUserShortResponseDto(userRepository.save(user));
+        balanceApi.createBalance(BalanceCreateDto.builder().userId(saved.getId()).build());
+
+        return userMapper.toUserShortResponseDto(saved);
     }
 
     @Override
