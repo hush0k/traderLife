@@ -2,7 +2,7 @@ package com.hush0k.traderlife.balance.internal.balanceHistory;
 
 import com.hush0k.traderlife.balance.internal.balance.Balance;
 import com.hush0k.traderlife.balance.internal.balanceHistory.dto.request.ProductInfo;
-import com.hush0k.traderlife.balance.internal.enums.Currency;
+import com.hush0k.traderlife.shared.enums.Currency;
 import com.hush0k.traderlife.balance.internal.enums.OperationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
