@@ -2,7 +2,7 @@ package com.hush0k.traderlife.balance.internal.balance;
 
 import com.hush0k.traderlife.balance.internal.balanceHistory.BalanceHistory;
 import com.hush0k.traderlife.balance.internal.enums.BalanceStatus;
-import com.hush0k.traderlife.balance.internal.enums.Currency;
+import com.hush0k.traderlife.shared.enums.Currency;
 import com.hush0k.traderlife.shared.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -47,7 +47,8 @@ public class Balance extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "balance_status")
-    private BalanceStatus balanceStatus;
+    @Builder.Default
+    private BalanceStatus balanceStatus = BalanceStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "currency")
