@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.market.internal.finnhub;
+package com.hush0k.traderlife.market.finnhub;
 
 import java.math.BigDecimal;
 

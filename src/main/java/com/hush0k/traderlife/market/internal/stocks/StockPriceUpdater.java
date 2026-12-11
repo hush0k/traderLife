@@ -1,8 +1,8 @@
 package com.hush0k.traderlife.market.internal.stocks;
 
 import com.hush0k.traderlife.market.internal.StockType;
-import com.hush0k.traderlife.market.internal.finnhub.FinnhubClient;
-import com.hush0k.traderlife.market.internal.finnhub.FinnhubQuoteResponse;
+import com.hush0k.traderlife.market.finnhub.FinnhubClient;
+import com.hush0k.traderlife.market.finnhub.FinnhubQuoteResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;

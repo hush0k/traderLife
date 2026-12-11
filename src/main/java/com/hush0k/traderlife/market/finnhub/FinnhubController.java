@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.market.internal.finnhub;
+package com.hush0k.traderlife.market.finnhub;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;

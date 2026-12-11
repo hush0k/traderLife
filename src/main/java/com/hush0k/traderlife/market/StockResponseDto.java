@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.market.internal.stocks.dto.response;
+package com.hush0k.traderlife.market;
 
 import com.hush0k.traderlife.market.internal.StockType;
 import com.hush0k.traderlife.shared.enums.Currency;

@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.market.internal.finnhub;
+package com.hush0k.traderlife.market.finnhub;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;

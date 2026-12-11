@@ -1,7 +1,7 @@
 package com.hush0k.traderlife.market.internal.stocks;
 
 import com.hush0k.traderlife.market.internal.stocks.dto.response.StockMarket;
-import com.hush0k.traderlife.market.internal.stocks.dto.response.StockResponseDto;
+import com.hush0k.traderlife.market.StockResponseDto;
 import com.hush0k.traderlife.market.internal.stocks.dto.response.StockShortResponseDto;
 import com.hush0k.traderlife.shared.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
