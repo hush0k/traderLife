@@ -20,9 +20,11 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class StockService {
 
     private final StockRepository stockRepository;
@@ -30,6 +32,8 @@ public class StockService {
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;
     private final FinnhubClient finnhubClient;
+
+
 
 
     @Transactional(readOnly = true)
@@ -47,24 +51,17 @@ public class StockService {
                 .toList();
     }
 
-    @Transactional
-    public void updateStocks(Map<String, FinnhubQuoteResponse> quotes) {
-        List<Stock> stocks = stockRepository.findByTickerIn(quotes.keySet());
-        for (Stock stock : stocks) {
-            FinnhubQuoteResponse quote = quotes.get(stock.getTicker());
-            stock.setPrice(quote.c());
-            stock.setChangePercent(quote.dp());
-            stock.setChangeMoney(quote.d());
-            stock.setPriceUpdatedAt(LocalDateTime.now());
-        }
-    }
-
     @Transactional(readOnly = true)
     public StockResponseDto getStockByTicker(String ticker) {
         String key = "stock:" + ticker;
-        String value = redis.opsForValue().get(key);
-        if (value != null) {
-            return objectMapper.readValue(value, StockResponseDto.class);
+
+        try {
+            String value = redis.opsForValue().get(key);
+            if (value != null) {
+                return objectMapper.readValue(value, StockResponseDto.class);
+            }
+        } catch (Exception e) {
+            log.warn("Redis read failed for {}: {}", key, e.getMessage());
         }
 
         Stock stock = stockRepository.findByTicker(ticker).orElseThrow(
@@ -76,7 +73,12 @@ public class StockService {
         stock.setChangeMoney(quote.d());
         stock.setPriceUpdatedAt(LocalDateTime.now());
 
-        redis.opsForValue().set(key, objectMapper.writeValueAsString(stock), Duration.ofMinutes(1));
+        try {
+            Duration ttl = Duration.ofMinutes(1).plusMillis(ThreadLocalRandom.current().nextInt(0, 100));
+            redis.opsForValue().set(key, objectMapper.writeValueAsString(stock), ttl);
+        } catch (Exception e) {
+            log.warn("Redis set failed for {}: {}", key, e.getMessage());
+        }
 
         return stockMapper.toStockResponseDto(stock);
     }
@@ -86,8 +88,17 @@ public class StockService {
         return stockMapper.toShortListResponseDto(stockRepository.findByTickerIn(tickers));
     }
 
-
-
+    @Transactional
+    public void updateStocks(Map<String, FinnhubQuoteResponse> quotes) {
+        List<Stock> stocks = stockRepository.findByTickerIn(quotes.keySet());
+        for (Stock stock : stocks) {
+            FinnhubQuoteResponse quote = quotes.get(stock.getTicker());
+            stock.setPrice(quote.c());
+            stock.setChangePercent(quote.dp());
+            stock.setChangeMoney(quote.d());
+            stock.setPriceUpdatedAt(LocalDateTime.now());
+        }
+    }
 
     private List<StockShortResponseDto> findByStockType(StockType stockType) {
         return stockMapper.toShortListResponseDto(stockRepository.findByStockTypeAndPopularityRankIsNotNullOrderByPopularityRankAsc(stockType));
