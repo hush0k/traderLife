@@ -15,7 +15,7 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class StockPriceUpdated {
+public class StockPriceUpdater {
 
     private final StockRepository stockRepository;
     private final FinnhubClient finnhubClient;
