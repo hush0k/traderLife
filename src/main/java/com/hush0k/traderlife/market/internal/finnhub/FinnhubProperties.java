@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.market.finnhub;
+package com.hush0k.traderlife.market.internal.finnhub;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
