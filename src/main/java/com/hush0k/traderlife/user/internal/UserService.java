@@ -57,6 +57,7 @@ public class UserService implements UserApi {
         return userRepository.findByDeletedFalse(pageable).map(userMapper::toUserResponseDto);
     }
 
+    @Override
     public UserResponseDto getUserById(UUID id) {
         return userMapper.toUserResponseDto(findActiveUserOrThrow(id));
     }
