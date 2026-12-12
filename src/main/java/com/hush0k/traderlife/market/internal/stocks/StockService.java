@@ -35,8 +35,6 @@ public class StockService implements StockApi {
     private final FinnhubClient finnhubClient;
 
 
-
-
     @Transactional(readOnly = true)
     public StockMarket getStockMarket() {
         List<StockShortResponseDto> stockList = findByStockType(StockType.STOCK);
@@ -54,7 +52,8 @@ public class StockService implements StockApi {
 
     @Override
     @Transactional(readOnly = true)
-    public StockResponseDto getStockByTicker(String ticker) {
+    public StockResponseDto getStockByTicker(String t) {
+        String ticker = t.toUpperCase();
         String key = "stock:" + ticker;
 
         try {
