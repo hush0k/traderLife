@@ -1,4 +1,4 @@
-package com.hush0k.traderlife.portfolio.internal;
+package com.hush0k.traderlife.portfolio.internal.portfolio;
 
 import com.hush0k.traderlife.portfolio.internal.enums.PortfolioStatus;
 import com.hush0k.traderlife.shared.BaseEntity;
