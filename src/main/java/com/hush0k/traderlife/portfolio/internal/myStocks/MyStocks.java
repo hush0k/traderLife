@@ -1,5 +1,6 @@
-package com.hush0k.traderlife.portfolio.internal;
+package com.hush0k.traderlife.portfolio.internal.myStocks;
 
+import com.hush0k.traderlife.portfolio.internal.portfolio.Portfolio;
 import com.hush0k.traderlife.shared.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,7 +16,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 @Entity
 @Table(name = "my_stocks")
