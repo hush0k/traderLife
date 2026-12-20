@@ -60,6 +60,13 @@ public class PortfolioService implements PortfolioApi {
         portfolio.setPortfolioStatus(PortfolioStatus.ACTIVE);
     }
 
+    @Transactional(readOnly = true)
+    public UUID getPorfolioIdByUserId(UUID userId){
+        return portfolioRepository.findPortfolioIdByUserId(userId).orElseThrow(
+                () -> new NotFoundException("Portfolio of user with ID" + userId + "not found")
+        );
+    }
+
     private Portfolio findPortfolioByUserIdOrThrow(UUID userId){
         return portfolioRepository.findByUserId(userId).orElseThrow(
                 () -> new NotFoundException("Portfolio with this user ID: " + userId + " not found")
