@@ -37,38 +37,44 @@ public class PortfolioService implements PortfolioApi {
         return portfolioMapper.toPortfolioResponseDto(findPortfolioByUserIdOrThrow(userId));
     }
 
+    @Transactional(readOnly = true)
+    public Portfolio getPortfolioByUserIdExternal(UUID userId){
+        return portfolioRepository.findByUserId(userId).orElseThrow(
+                () -> new NotFoundException("Portfolio Not Found")
+        );
+    }
+
     @Transactional
     public void suspendPortfolio(UUID userId){
-        userApi.getUserById(userId);
-        Portfolio portfolio = findPortfolioByUserIdOrThrow(userId);
-
-        if (portfolio.getPortfolioStatus() == PortfolioStatus.SUSPENDED){
-            throw new BadRequestException("Portfolio of user with ID" + userId + "already suspended");
-        }
-        portfolio.setPortfolioStatus(PortfolioStatus.SUSPENDED);
+        portfolioRepository.findByUserId(userId).ifPresent(portfolio -> {
+            portfolio.setPortfolioStatus(PortfolioStatus.SUSPENDED);
+        });
     }
 
     @Transactional
     public void resumePortfolio(UUID userId){
         userApi.getUserById(userId);
-        Portfolio portfolio = findPortfolioByUserIdOrThrow(userId);
-
-        if (portfolio.getPortfolioStatus() == PortfolioStatus.ACTIVE){
-            throw new BadRequestException("Portfolio of user with ID" + userId + "already active");
-        }
-
-        portfolio.setPortfolioStatus(PortfolioStatus.ACTIVE);
+        portfolioRepository.findByUserId(userId).ifPresent(portfolio -> {
+            portfolio.setPortfolioStatus(PortfolioStatus.ACTIVE);
+        });
     }
 
     @Transactional(readOnly = true)
-    public UUID getPorfolioIdByUserId(UUID userId){
+    public UUID getPortfolioIdByUserId(UUID userId){
         return portfolioRepository.findPortfolioIdByUserId(userId).orElseThrow(
                 () -> new NotFoundException("Portfolio of user with ID" + userId + "not found")
         );
     }
 
+    @Transactional
+    public Portfolio lockPortfolioByUserId(UUID userId){
+        return portfolioRepository.findByUserIdForUpdate(userId).orElseThrow(
+                () -> new NotFoundException("Portfolio of user with ID" + userId + "not found")
+        );
+    }
+
     private Portfolio findPortfolioByUserIdOrThrow(UUID userId){
-        return portfolioRepository.findByUserId(userId).orElseThrow(
+        return portfolioRepository. findByUserId(userId).orElseThrow(
                 () -> new NotFoundException("Portfolio with this user ID: " + userId + " not found")
         );
     }
