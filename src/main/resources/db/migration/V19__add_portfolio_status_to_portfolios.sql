@@ -1,0 +1,1 @@
+ALTER TABLE portfolios ADD COLUMN portfolio_status VARCHAR(255) NOT NULL DEFAULT 'ACTIVE';
