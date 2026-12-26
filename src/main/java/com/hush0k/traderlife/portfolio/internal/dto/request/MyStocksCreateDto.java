@@ -5,12 +5,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 public record MyStocksCreateDto(
-
-        @NotNull(message = "Portfolio id is required")
-        UUID portfolioId,
 
         @NotBlank(message = "Ticker is required")
         String ticker,
@@ -18,6 +14,7 @@ public record MyStocksCreateDto(
         @Positive(message = "Quantity must be positive")
         int quantity,
 
+        @NotNull(message = "Purchase price is required")
         @Positive(message = "Purchase price must be positive")
         BigDecimal purchasePrice
 
