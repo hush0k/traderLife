@@ -49,18 +49,6 @@ public class BalanceService implements BalanceApi {
         balanceRepository.save(balance);
     }
 
-
-    @Transactional
-    public void suspendBalance(UUID balanceId, UUID userId) {
-        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
-
-        checkBalanceRoots(balance);
-
-        balance.setBalanceStatus(BalanceStatus.SUSPENDED);
-        balanceRepository.save(balance);
-    }
-
-
     @Transactional
     public ShortBalacneResponseDto debit(UUID balanceId, BigDecimal amount) {
         Balance balance = findBalanceOrThrow(balanceId);
@@ -108,6 +96,31 @@ public class BalanceService implements BalanceApi {
         return balanceMapper.toBalanceResponseDto(saved);
     }
 
+    @Transactional
+    public void suspendBalance(UUID balanceId, UUID userId) {
+        Balance balance = findOwnedBalanceOrThrow(balanceId, userId);
+
+        checkBalanceRoots(balance);
+
+        if (!balance.getBalanceStatus().equals(BalanceStatus.CLOSED)) {
+            balance.setBalanceStatus(BalanceStatus.SUSPENDED);
+            balanceRepository.save(balance);
+        }
+    }
+
+    @Transactional
+    public void suspendBalancesForEvent(UUID userId) {
+        balanceRepository.findAllByUserId(userId).stream()
+                .filter(balance -> balance.getBalanceStatus() == BalanceStatus.ACTIVE)
+                .forEach(balance -> balance.setBalanceStatus(BalanceStatus.SUSPENDED));
+    }
+
+    @Transactional
+    public void resumeBalancesForEvent(UUID userId) {
+        balanceRepository.findAllByUserId(userId).stream()
+                .filter(balance -> balance.getBalanceStatus().equals(BalanceStatus.SUSPENDED))
+                .forEach(balance -> balance.setBalanceStatus(BalanceStatus.ACTIVE));
+    }
 
     @Transactional(readOnly = true)
     public List<ShortBalacneResponseDto> getBalancesByUserId(UUID userId) {

@@ -1,7 +1,5 @@
 package com.hush0k.traderlife.user.internal;
 
-import com.hush0k.traderlife.balance.BalanceApi;
-import com.hush0k.traderlife.balance.BalanceCreateDto;
 import com.hush0k.traderlife.shared.exception.AccountDeletedException;
 import com.hush0k.traderlife.shared.exception.BadRequestException;
 import com.hush0k.traderlife.shared.exception.ConflictException;
@@ -11,7 +9,9 @@ import com.hush0k.traderlife.shared.exception.UserNotDeletedException;
 import com.hush0k.traderlife.user.UserApi;
 import com.hush0k.traderlife.user.UserAuthDto;
 import com.hush0k.traderlife.user.UserCreateDto;
+import com.hush0k.traderlife.user.UserCreatedEvent;
 import com.hush0k.traderlife.user.UserDeletedEvent;
+import com.hush0k.traderlife.user.UserRestoredEvent;
 import com.hush0k.traderlife.user.UserShortResponseDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserEmailUpdateDto;
 import com.hush0k.traderlife.user.internal.dto.request.UserPasswordUpdateDto;
@@ -44,7 +44,6 @@ public class UserService implements UserApi {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final ApplicationEventPublisher eventPublisher;
-    private final BalanceApi balanceApi;
 
     private String dummyHash;
 
@@ -57,6 +56,7 @@ public class UserService implements UserApi {
         return userRepository.findByDeletedFalse(pageable).map(userMapper::toUserResponseDto);
     }
 
+    @Override
     public UserResponseDto getUserById(UUID id) {
         return userMapper.toUserResponseDto(findActiveUserOrThrow(id));
     }
@@ -91,7 +91,7 @@ public class UserService implements UserApi {
 
         User saved = userRepository.save(user);
 
-        balanceApi.createBalance(BalanceCreateDto.builder().userId(saved.getId()).build());
+        eventPublisher.publishEvent(new UserCreatedEvent(saved.getId()));
 
         return userMapper.toUserShortResponseDto(saved);
     }
@@ -128,7 +128,7 @@ public class UserService implements UserApi {
             if (userRepository.existsByEmailIgnoreCase(email)) {
                 throw new ConflictException("Email is already registered; log in with your password");
             }
-            return userRepository.save(User.builder()
+            User newUser = userRepository.save(User.builder()
                     .username(generateUsername(email))
                     .email(email)
                     .googleSub(googleSub)
@@ -137,11 +137,16 @@ public class UserService implements UserApi {
                     .experience(0)
                     .traderRank(TraderRank.BEGINNER)
                     .build());
+            eventPublisher.publishEvent(new UserCreatedEvent(newUser.getId()));
+            return newUser;
         });
+
+
         if (user.isDeleted()) {
             throw new AccountDeletedException(AccountDeletedException.ACCOUNT_DELETED,
                     "This account was deleted. You can restore it");
         }
+
         return new UserAuthDto(user.getId(), user.getUsername(), user.getEmail());
     }
 
@@ -222,6 +227,8 @@ public class UserService implements UserApi {
 
         user.setDeleted(false);
         user.setDeletedAt(null);
+
+        eventPublisher.publishEvent(new UserRestoredEvent(user.getId()));
         return userMapper.toUserResponseDto(userRepository.save(user));
     }
 

@@ -11,19 +11,19 @@ import java.util.UUID;
 
 public record BalanceHistoryCreateDto(
 
-        @NotNull
+        @NotNull(message = "Balance id is required")
         UUID balanceId,
 
-        @NotNull
+        @NotNull(message = "Operation type is required")
         OperationType operationType,
 
-        @PositiveOrZero
+        @PositiveOrZero(message = "Price must be zero or positive")
         BigDecimal price,
 
-        @Positive
+        @Positive(message = "Quantity must be positive")
         Integer quantity,
 
-        @NotNull
+        @NotNull(message = "Product info is required")
         ProductInfo productInfo,
 
         Currency currency

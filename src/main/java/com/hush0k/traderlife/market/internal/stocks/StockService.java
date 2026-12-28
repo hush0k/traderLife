@@ -2,8 +2,8 @@ package com.hush0k.traderlife.market.internal.stocks;
 
 import com.hush0k.traderlife.market.StockApi;
 import com.hush0k.traderlife.market.internal.StockType;
-import com.hush0k.traderlife.market.finnhub.FinnhubClient;
-import com.hush0k.traderlife.market.finnhub.FinnhubQuoteResponse;
+import com.hush0k.traderlife.market.internal.finnhub.FinnhubClient;
+import com.hush0k.traderlife.market.internal.finnhub.FinnhubQuoteResponse;
 import com.hush0k.traderlife.market.internal.stocks.dto.response.StockMarket;
 import com.hush0k.traderlife.market.StockResponseDto;
 import com.hush0k.traderlife.market.internal.stocks.dto.response.StockShortResponseDto;

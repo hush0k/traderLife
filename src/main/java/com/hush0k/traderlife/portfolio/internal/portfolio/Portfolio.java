@@ -1,5 +1,6 @@
-package com.hush0k.traderlife.portfolio.internal;
+package com.hush0k.traderlife.portfolio.internal.portfolio;
 
+import com.hush0k.traderlife.portfolio.internal.enums.PortfolioStatus;
 import com.hush0k.traderlife.shared.BaseEntity;
 import com.hush0k.traderlife.shared.enums.Currency;
 import jakarta.persistence.Column;
@@ -45,5 +46,9 @@ public class Portfolio extends BaseEntity {
     @Builder.Default
     private Currency currency =  Currency.USD;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "portfolio_status")
+    @Builder.Default
+    private PortfolioStatus portfolioStatus = PortfolioStatus.ACTIVE;
 
 }

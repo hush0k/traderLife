@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -22,5 +23,9 @@ public interface BalanceRepository extends JpaRepository<Balance, UUID> {
     int credit(@Param("id") UUID id, @Param("amount") BigDecimal amount);
 
     List<Balance> findAllByUserId(UUID userId);
+
+    @Query("select b.id from Balance b where b.userId = :userId")
+    List<UUID> findBalanceIdsByUserId(UUID userId);
+
 
 }
